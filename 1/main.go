@@ -3,6 +3,7 @@ package main
 import (
 	"aoc2026/lib"
 	"fmt"
+	"math"
 )
 
 func main() {
@@ -18,9 +19,12 @@ func main() {
 		}
 	}
 
-	var highest [3]struct {
+	type occurance struct {
 		number, count int
 	}
+
+	var highest [3]occurance
+	lowest := [3]occurance{{0, math.MaxInt}, {0, math.MaxInt}, {0, math.MaxInt}}
 	for k, v := range occurances {
 		for i := 0; i < 3; i++ {
 			if v > highest[i].count {
@@ -34,7 +38,20 @@ func main() {
 				break
 			}
 		}
+		for i := 0; i < 3; i++ {
+			if v < lowest[i].count {
+				for j := 2; j > i; j-- {
+					lowest[j].number = lowest[j-1].number
+					lowest[j].count = lowest[j-1].count
+				}
+
+				lowest[i].number = k
+				lowest[i].count = v
+				break
+			}
+		}
 	}
 
 	fmt.Println(highest[0].number * highest[1].number * highest[2].number)
+	fmt.Println(lowest[0].number * lowest[1].number * lowest[2].number)
 }
