@@ -1,31 +1,32 @@
 package main
 
 import (
-	"aoc2026/lib"
 	"fmt"
 	"math"
+
+	lib "github.com/suroh1994/aoclib"
 )
 
 func main() {
 	input := lib.ReadInputAsLines(1)
 
-	occurances := make(map[int]int)
+	occurrences := make(map[int]int)
 	for _, line := range input {
 		i := lib.MustParseToInt(line)
-		if count, exists := occurances[i]; exists {
-			occurances[i] = count + 1
+		if count, exists := occurrences[i]; exists {
+			occurrences[i] = count + 1
 		} else {
-			occurances[i] = 1
+			occurrences[i] = 1
 		}
 	}
 
-	type occurance struct {
+	type occurrence struct {
 		number, count int
 	}
 
-	var highest [3]occurance
-	lowest := [3]occurance{{0, math.MaxInt}, {0, math.MaxInt}, {0, math.MaxInt}}
-	for k, v := range occurances {
+	var highest [3]occurrence
+	lowest := [3]occurrence{{0, math.MaxInt}, {0, math.MaxInt}, {0, math.MaxInt}}
+	for k, v := range occurrences {
 		for i := 0; i < 3; i++ {
 			if v > highest[i].count {
 				for j := 2; j > i; j-- {
