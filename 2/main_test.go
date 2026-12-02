@@ -6,28 +6,45 @@ import (
 )
 
 func TestDistanceTravelled(t *testing.T) {
-	input := "obbvb"
-	output := distanceTravelled(input)
-	if output != 16 {
-		fmt.Println("Expected 16, got ", output)
-		t.Fail()
+	tt := []struct {
+		input  string
+		output int
+	}{
+		{"obbvb", 16},
+		{"roygbv", 11},
+		{"vbgyor", 30},
+		{"vvvvvv", 35},
 	}
-	input = "roygbv"
-	output = distanceTravelled(input)
-	if output != 11 {
-		fmt.Println("Expected 11, got ", output)
-		t.Fail()
+
+	for _, tc := range tt {
+		t.Run(tc.input, func(t *testing.T) {
+			received := distanceTravelled(tc.input)
+			if received != tc.output {
+				fmt.Printf("Expected %d, got %d\n", tc.output, received)
+				t.Fail()
+			}
+		})
 	}
-	input = "vbgyor"
-	output = distanceTravelled(input)
-	if output != 30 {
-		fmt.Println("Expected 30, got ", output)
-		t.Fail()
+}
+
+func TestMaxDistanceTravelled(t *testing.T) {
+	tt := []struct {
+		input  string
+		output int
+	}{
+		{"rybryb", 32},
+		{"vrvbvg", 33},
+		{"groovyyoyo", 55},
+		{"roygbvroygbvroygbv", 103},
 	}
-	input = "vvvvvv"
-	output = distanceTravelled(input)
-	if output != 35 {
-		fmt.Println("Expected 35, got ", output)
-		t.Fail()
+
+	for _, tc := range tt {
+		t.Run(tc.input, func(t *testing.T) {
+			received := distanceTravelled(amplifyProgram(tc.input))
+			if received != tc.output {
+				fmt.Printf("Expected %d, got %d\n", tc.output, received)
+				t.Fail()
+			}
+		})
 	}
 }
