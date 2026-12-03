@@ -1,2 +1,6 @@
+github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
+github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/suroh1994/aoclib v0.2025.0 h1:N1J6DxWZhMsYYIRRoNPLn0IwOUAk3ssaQaODQVLnXm8=
 github.com/suroh1994/aoclib v0.2025.0/go.mod h1:VT6ZJd79D8xomTTkFG1mtlI6xQEdROkidIWHWi1SKPg=
+go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
+go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
