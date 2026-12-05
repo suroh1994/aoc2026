@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"math"
+	"strings"
 
 	lib "github.com/suroh1994/aoclib"
 )
@@ -10,67 +10,58 @@ import (
 func main() {
 	lines := lib.ReadInputAsLines(4)
 	totalCount := 0
-	for i, line := range lines {
+	for _, line := range lines {
 		instructionCount := findShortestPattern(line)
-		fmt.Printf("Line #%d completed: %d instructions\n", i+1, instructionCount)
 		totalCount += instructionCount
 	}
 	fmt.Println(totalCount)
-}
 
-var validCharset = "roygbv" //[]rune{'r', 'o', 'y', 'g', 'b', 'v'}
-
-type Option struct {
-	instructions string
-	prevMatches  int
+	var completeBarCode strings.Builder
+	for _, line := range lines {
+		completeBarCode.WriteString(line)
+	}
+	fmt.Println(findShortestPattern(completeBarCode.String()))
 }
 
 func findShortestPattern(input string) int {
-	possibleSolutions := make([]Option, len(validCharset))
-	for i, option := range validCharset {
-		possibleSolutions[i] = Option{
-			instructions: string(option),
-			prevMatches:  0,
-		}
-	}
+	for i := 1; i < len(input); i++ {
+		substr := []rune(input[:i])
 
-	minSolution := math.MaxInt
-	for len(possibleSolutions) > 0 {
-		toCheck := possibleSolutions[0]
-		possibleSolutions = possibleSolutions[1:]
-		if len(toCheck.instructions) > minSolution {
-			continue
-		}
+		var matches bool
+		segmentNum := 1
+		for {
+			segmentStart := len(substr) * segmentNum
+			segmentEnd := min(len(substr)*(segmentNum+1), len(input))
+			segment := []rune(input[segmentStart:segmentEnd])
+			substr, matches = compareAndUpdate(segment, substr)
 
-		matches := checkPatternMatch(input, toCheck.instructions)
-		if matches < len(toCheck.instructions) {
-			continue
-		}
+			if !matches {
+				break
+			}
 
-		if matches == len(input) {
-			minSolution = min(minSolution, len(toCheck.instructions))
-			continue
-		}
+			if segmentEnd == len(input) {
+				return len(substr)
+			}
 
-		for _, option := range validCharset {
-			possibleSolutions = append(possibleSolutions, Option{
-				instructions: toCheck.instructions + string(option),
-				prevMatches:  matches,
-			})
-		}
-	}
-	return minSolution
-}
-
-func checkPatternMatch(input string, instructions string) int {
-	characterCount := len(instructions)
-	for i := range input {
-		if input[i] == '?' {
-			continue
-		}
-		if input[i] != instructions[i%characterCount] {
-			return i
+			segmentNum++
 		}
 	}
 	return len(input)
+}
+
+func compareAndUpdate(segment, pattern []rune) ([]rune, bool) {
+	for i := range segment {
+		if segment[i] == '?' {
+			continue
+		}
+		if segment[i] == pattern[i%len(pattern)] {
+			continue
+		}
+		if pattern[i%len(pattern)] == '?' {
+			pattern[i%len(pattern)] = segment[i]
+		} else {
+			return nil, false
+		}
+	}
+	return pattern, true
 }
