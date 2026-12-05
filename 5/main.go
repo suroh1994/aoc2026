@@ -11,7 +11,8 @@ import (
 
 func main() {
 	input := aoclib.ReadInput(5)
-	fmt.Println(sumGeneratableNumbers(input))
+	fmt.Println(sumGeneratableNumbers(input, 3))
+	fmt.Println(sumGeneratableNumbers(input, -1))
 }
 
 var (
@@ -21,7 +22,7 @@ var (
 	replaceExp = regexp.MustCompile(`^\[(\d+)->(\d+)\]$`)
 )
 
-func sumGeneratableNumbers(input string) int {
+func sumGeneratableNumbers(input string, maxFunctionUsage int) int {
 	instructions := strings.Split(input, " ")
 	var functions []func(int) int
 	for _, instruction := range instructions {
@@ -48,7 +49,15 @@ func sumGeneratableNumbers(input string) int {
 		}
 	}
 
-	numbers := generateAllTripleFuncNumbers(functions)
+	var numbers []int
+	switch maxFunctionUsage {
+	case -1:
+		numbers = generateAllNumbers(functions)
+	case 3:
+		numbers = generateAllTripleFuncNumbers(functions)
+	default:
+		panic("not implement maxFunctionUsage")
+	}
 	sum := 0
 	for _, number := range numbers {
 		sum += number
@@ -106,6 +115,33 @@ func generateAllTripleFuncNumbers(functions []func(int) int) []int {
 	result := make([]int, 0, len(generatedNumbers))
 	for key := range generatedNumbers {
 		result = append(result, key)
+	}
+	return result
+}
+
+func generateAllNumbers(functions []func(int) int) []int {
+	newNumbers := []int{0}
+	generatedNumbers := map[int]int{0: 0}
+
+	for len(newNumbers) > 0 {
+		number := newNumbers[0]
+		newNumbers = newNumbers[1:]
+		for _, f := range functions {
+			value := f(number)
+			if value > 9999 {
+				continue
+			}
+			if _, alreadyGenerated := generatedNumbers[value]; alreadyGenerated {
+				continue
+			}
+			newNumbers = append(newNumbers, value)
+			generatedNumbers[value] = value
+		}
+	}
+
+	var result []int
+	for k := range generatedNumbers {
+		result = append(result, k)
 	}
 	return result
 }
