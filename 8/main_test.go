@@ -19,6 +19,14 @@ func TestGeneratePassword(t *testing.T) {
 			},
 			expected: "dceacbed",
 		},
+		{
+			settings: []string{
+				"Seed: abcde",
+				"Password start: 100000000000060",
+				"Password length: 8",
+			},
+			expected: "edebcaac",
+		},
 	}
 
 	for _, tc := range tt {
