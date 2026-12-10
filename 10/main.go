@@ -1,11 +1,36 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"slices"
 
 	"github.com/suroh1994/aoclib"
 )
+
+func main() {
+	input := aoclib.ReadInputAsLines(10)
+
+	fmt.Println(part1(input))
+}
+
+func part1(input []string) int {
+	regions := splitInputIntoRegions(input)
+	result := 1
+	for _, region := range regions {
+		robots, _ := findRobotsAndSheltersInRegion(region)
+		regionMap := stringSliceToRuneSlice2D(region)
+		var occupiedShelters []aoclib.Point2D
+		stepsInRegion := 0
+		for _, robot := range robots {
+			steps, shelter := findShortestPathToEmptyShelter(regionMap, robot, occupiedShelters)
+			occupiedShelters = append(occupiedShelters, shelter)
+			stepsInRegion += steps
+		}
+		result *= stepsInRegion
+	}
+	return result
+}
 
 func splitInputIntoRegions(input []string) [][]string {
 	var regions [][]string
@@ -43,47 +68,60 @@ var (
 )
 
 type trace struct {
-	currentPosition aoclib.Point2D
-	pastPositions   []aoclib.Point2D
+	shortestRoute [][]int
 }
 
 func findShortestPathToEmptyShelter(region [][]rune, startingPosition aoclib.Point2D, occupiedShelters []aoclib.Point2D) (int, aoclib.Point2D) {
-	ts := []trace{{currentPosition: startingPosition, pastPositions: []aoclib.Point2D{startingPosition}}}
+	t := trace{shortestRoute: make([][]int, len(region))}
+	for x := range region {
+		t.shortestRoute[x] = make([]int, len(region[x]))
+		for y := range region[x] {
+			t.shortestRoute[x][y] = math.MaxInt
+		}
+	}
+	t.shortestRoute[startingPosition.X][startingPosition.Y] = 0
+	nextPositions := []aoclib.Point2D{startingPosition}
 
 	shortestSolution := math.MaxInt
 	var shelterForShortestPath aoclib.Point2D
-	for len(ts) > 0 {
-		t := ts[0]
-		ts = ts[1:]
+	for len(nextPositions) > 0 {
+		currentPosition := nextPositions[0]
+		nextPositions = nextPositions[1:]
 		// path already too long, drop it
-		if len(t.pastPositions) > shortestSolution {
+		if t.shortestRoute[currentPosition.X][currentPosition.Y] > shortestSolution {
 			continue
 		}
 
 		// we found a shelter
-		if region[t.currentPosition.X][t.currentPosition.Y] == 'S' {
+		if region[currentPosition.X][currentPosition.Y] == 'S' {
 			// it is already occupied, can't move here
-			if slices.Contains(occupiedShelters, t.currentPosition) {
+			if slices.Contains(occupiedShelters, currentPosition) {
 				continue
 			}
 
-			shortestSolution = min(shortestSolution, len(t.pastPositions))
-			shelterForShortestPath = t.currentPosition
+			shortestSolution = min(shortestSolution, t.shortestRoute[currentPosition.X][currentPosition.Y])
+			shelterForShortestPath = currentPosition
 			continue
 		}
 
 		// test all neighbors next
+		shortestRouteToNeighbor := t.shortestRoute[currentPosition.X][currentPosition.Y] + 1
 		for _, dir := range directions {
-			newPosition := startingPosition.Add(dir)
-			if !aoclib.IsPosInBounds(region, newPosition) {
+			neighbor := currentPosition.Add(dir)
+			if !aoclib.IsPosInBounds(region, neighbor) {
 				continue
 			}
 
-			if region[newPosition.X][newPosition.Y] == '#' {
+			if region[neighbor.X][neighbor.Y] == '#' {
 				continue
 			}
 
-			ts = append(ts, trace{currentPosition: newPosition, pastPositions: append(t.pastPositions, newPosition)})
+			if t.shortestRoute[neighbor.X][neighbor.Y] <= shortestRouteToNeighbor {
+				continue
+			}
+
+			t.shortestRoute[neighbor.X][neighbor.Y] = shortestRouteToNeighbor
+			nextPositions = append(nextPositions, neighbor)
 		}
 	}
 	return shortestSolution, shelterForShortestPath
